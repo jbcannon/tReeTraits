@@ -167,6 +167,12 @@ run_treeqsm <- function(
 #' @param cyl_file Path to the PyTLidar cylinder output file (.txt).
 #' @return A data frame with columns startX, startY, startZ, endX, endY, endZ,
 #'   cyl_ID, parent_ID, extension_ID, radius_cyl, length, volume, branching_order.
+#'
+#' @details
+#' PyTLidar writes `parent` and `extension` as 0-based row indices (`-1` and `0`
+#' mean "none"). Here `cyl_ID` is the 1-based row number, so `parent_ID` and
+#' `extension_ID` are shifted by one to point at `cyl_ID`: `parent_ID = 0` means
+#' no parent and `extension_ID = 0` means no extension.
 #' @importFrom stringr str_split
 #' @importFrom readr read_delim
 #' @importFrom dplyr mutate select row_number
@@ -187,8 +193,8 @@ run_treeqsm <- function(
                        endY = .data$startY + .data$dirY * .data$`length (m)`,
                        endZ = .data$startZ + .data$dirZ * .data$`length (m)`,
                        cyl_ID = dplyr::row_number(),
-                       parent_ID = .data$parent,
-                       extension_ID = .data$extension,
+                       parent_ID = .data$parent + 1L,   # PyTLidar is 0-based; cyl_ID is 1-based
+                       extension_ID = dplyr::if_else(.data$extension > 0, .data$extension + 1L, 0L),  # 0 = none
                        length = .data$`length (m)`,
                        radius_cyl = .data$`radius (m)`,
                        volume = pi * .data$radius_cyl^2 * .data$`length (m)`,
