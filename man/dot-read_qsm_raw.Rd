@@ -17,3 +17,9 @@ A data frame with columns startX, startY, startZ, endX, endY, endZ,
 Reads a PyTLidar-generated cylinder file and converts it into a tidy data frame
 with start/end coordinates, radius, length, volume, and branching order.
 }
+\details{
+PyTLidar writes `parent` and `extension` as 0-based row indices (`-1` and `0`
+mean "none"). Here `cyl_ID` is the 1-based row number, so `parent_ID` and
+`extension_ID` are shifted by one to point at `cyl_ID`: `parent_ID = 0` means
+no parent and `extension_ID = 0` means no extension.
+}

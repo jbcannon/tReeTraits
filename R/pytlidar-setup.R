@@ -14,7 +14,6 @@
 setup_pytlidar <- function() {
   envname <- "r-reticulate-pytlidar"
   python_version <- "3.11"
-  required_modules <- c("PyTLidar")
 
   # 1. Ensure conda exists
   conda_exists <- tryCatch({
@@ -41,16 +40,20 @@ setup_pytlidar <- function() {
   message("[INFO] Activating environment ", envname, "...")
   reticulate::use_condaenv(envname, required = TRUE)
 
-  # 4. Install missing Python modules
-  # Check which are installed
-  module_names <- sub("==.*$", "", required_modules) #remove version info
-  installed <- vapply(module_names, reticulate::py_module_available, logical(1))
-  if (!all(installed)) {
-    missing <- required_modules[!installed]  # use full spec with version for installation
-    message("[INFO] Installing missing Python packages: ", paste(missing, collapse = ", "))
-    reticulate::py_install(missing, envname = envname, method = "auto", pip = TRUE)
+  # 4. Install or upgrade PyTLidar if it is missing or older than the minimum version
+  if (!.pytlidar_ok()) {
+    spec <- paste0("PyTLidar>=", .pytlidar_min_version)
+    message("[INFO] Installing ", spec, " (found: ", .pytlidar_version_label(), ")")
+    reticulate::py_install(spec, envname = envname, method = "auto", pip = TRUE)
+    if (!.pytlidar_ok()) {
+      warning("[ACTION REQUIRED] PyTLidar >= ", .pytlidar_min_version,
+              " is not active in this session (found: ", .pytlidar_version_label(),
+              "). Restart R and run setup_pytlidar() again.", call. = FALSE)
+      options("pytlidar-activated" = FALSE)
+      return(invisible(FALSE))
+    }
   } else {
-    message("[INFO] All required Python modules are already installed.")
+    message("[INFO] PyTLidar ", .pytlidar_version(), " is already installed.")
   }
 
   # 5. Success

@@ -515,6 +515,11 @@ get_stem_tilt = function(qsm, terminus_diam_cm = 4) {
 #' that it includes all required columns. If any expected columns are missing,
 #' the function stops with an informative error message.
 #'
+#' @details
+#' `cyl_ID` is the 1-based cylinder number. `parent_ID` and `extension_ID` give
+#' the `cyl_ID` of the parent and of the next cylinder along the same branch,
+#' and are `0` where there is none.
+#'
 #' @param path Character string giving the path to a QSM text file.
 #' @importFrom readr read_delim
 #' @return A tibble containing the QSM data.
