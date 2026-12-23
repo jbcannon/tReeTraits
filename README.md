@@ -146,7 +146,8 @@ qsm_result <- run_treeqsm(
   patch_diam1 = c(0.05, 0.1),
   patch_diam2min = c(0.04, 0.05),
   patch_diam2max = c(0.12, 0.14),
-  verbose = TRUE
+  verbose = TRUE,
+  seed = 1  # same seed, settings and PyTLidar version give the same QSM; NULL = random
 )
 ```
 
