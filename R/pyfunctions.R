@@ -14,9 +14,13 @@
 #' @param optimizing_metrics Character vector of  metric names to average and
 #' minimize when selecting the best QSM fit. See Details
 #' @param verbose Logical; whether to print details during processing.
+#' @param seed Integer random seed (0 to 2^32 - 1) applied before the fit so that the
+#'   same point cloud and settings give the same QSM. Defaults to `1`. Use `NULL` for
+#'   an unseeded (random) fit. See Details.
 #' @return A list with elements:
 #'   \itemize{
-#'     \item \code{qsm_pars}: Data frame of selected patch parameters and fit metrics.
+#'     \item \code{qsm_pars}: Data frame of selected patch parameters and fit metrics,
+#'       plus the `pytlidar_version` and `seed` used.
 #'     \item \code{qsm}: Data frame of cylinder-level QSM output.
 #'   }
 #' @details
@@ -37,6 +41,14 @@
 #' When multiple metrics are supplied, their row-wise mean is computed and minimized
 #' to select the best-fitting QSM, allowing users to balance fit quality across
 #' different tree components.
+#'
+#' TreeQSM uses random numbers when covering the point cloud with patches, so
+#' repeated unseeded fits of the same tree differ (cylinder counts and volume can
+#' change by 10% or more). With a `seed`, both random number generators PyTLidar
+#' uses (NumPy's and numba's) are seeded before the fit, so repeating the call with
+#' the same file, parameters, `seed` and PyTLidar version returns the same QSM.
+#' Results are not expected to match across PyTLidar versions or seeds, so the
+#' version and seed are returned in `qsm_pars`.
 #' @return A list with elements:
 #'   \describe{
 #'     \item{qsm_pars}{Data frame of patch parameters and fit metrics.}
@@ -60,13 +72,18 @@ run_treeqsm <- function(
     patch_diam2min = c(0.04, 0.05),
     patch_diam2max = c(0.12, 0.14),
     optimizing_metrics = c('TrunkMean', 'Branch1Mean'),
-    verbose = TRUE
+    verbose = TRUE,
+    seed = 1L
 ) {
   stopifnot(
     length(patch_diam1) > 0,
     length(patch_diam2min) > 0,
     length(patch_diam2max) > 0
   )
+  if (!is.null(seed) && !(is.numeric(seed) && length(seed) == 1 && is.finite(seed) &&
+                          seed >= 0 && seed < 2^32 && seed == round(seed))) {
+    stop("seed must be NULL or a single whole number between 0 and 2^32 - 1.")
+  }
   if (length(optimizing_metrics) == 0) {
     stop("optimizing_metrics must contain at least one valid metric name.")
   }
@@ -119,6 +136,8 @@ run_treeqsm <- function(
   )
   inputs <- reticulate::py_get_item(inputs, 0L)
 
+  if (!is.null(seed)) .seed_pytlidar(seed)
+
   message("Running PyTLidar TreeQSM...")
   res <- tryCatch(
     reticulate::py_to_r(pipeline$run_qsm(P, inputs, results_dir = output_dir)),
@@ -155,6 +174,8 @@ run_treeqsm <- function(
                              dplyr::starts_with("PatchDiam"), .data$distance, dplyr::all_of(optimizing_metrics))
   best_qsm = file.path(output_dir, 'results', paste0('cylinder_', fits$file[1], '.txt'))
   qsm <- .read_qsm_raw(normalizePath(best_qsm))
+  parameters$pytlidar_version <- .pytlidar_version()
+  parameters$seed <- if (is.null(seed)) NA_real_ else as.numeric(seed)
   list(qsm_pars = parameters, qsm = qsm)
 }
 

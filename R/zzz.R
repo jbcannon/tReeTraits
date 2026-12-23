@@ -27,6 +27,24 @@ utils::globalVariables(c("X", "Y", "Z", ".data"))
   !is.na(v) && utils::compareVersion(v, .pytlidar_min_version) >= 0
 }
 
+# Seed both random number generators PyTLidar uses: NumPy's and numba's. numba-compiled
+# functions (e.g. orthonormal_vectors()) have their own generator, which np.random.seed()
+# from Python does not reach, so it is seeded from inside a compiled function.
+.seed_pytlidar <- function(seed) {
+  seed <- sprintf("%.0f", seed)
+  # Runs in Python's __main__ (numba needs the globals to see numpy); names are prefixed _tt_
+  reticulate::py_run_string(paste0(
+    "import numpy as _tt_np\n",
+    "import numba as _tt_numba\n",
+    "_tt_np.random.seed(", seed, ")\n",
+    "@_tt_numba.njit\n",
+    "def _tt_seed(s):\n",
+    "    _tt_np.random.seed(s)\n",
+    "_tt_seed(", seed, ")\n"
+  ))
+  invisible(TRUE)
+}
+
 .check_pytlidar <- function() {
   # Return immediately if already activated
   if (isTRUE(getOption("pytlidar.activated", FALSE))) {
