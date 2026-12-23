@@ -13,7 +13,8 @@ run_treeqsm(
   patch_diam2min = c(0.04, 0.05),
   patch_diam2max = c(0.12, 0.14),
   optimizing_metrics = c("TrunkMean", "Branch1Mean"),
-  verbose = TRUE
+  verbose = TRUE,
+  seed = 1L
 )
 }
 \arguments{
@@ -35,11 +36,16 @@ run_treeqsm(
 minimize when selecting the best QSM fit. See Details}
 
 \item{verbose}{Logical; whether to print details during processing.}
+
+\item{seed}{Integer random seed (0 to 2^32 - 1) applied before the fit so that the
+same point cloud and settings give the same QSM. Defaults to `1`. Use `NULL` for
+an unseeded (random) fit. See Details.}
 }
 \value{
 A list with elements:
   \itemize{
-    \item \code{qsm_pars}: Data frame of selected patch parameters and fit metrics.
+    \item \code{qsm_pars}: Data frame of selected patch parameters and fit metrics,
+      plus the `pytlidar_version` and `seed` used.
     \item \code{qsm}: Data frame of cylinder-level QSM output.
   }
 
@@ -71,6 +77,14 @@ Available metrics include:
 When multiple metrics are supplied, their row-wise mean is computed and minimized
 to select the best-fitting QSM, allowing users to balance fit quality across
 different tree components.
+
+TreeQSM uses random numbers when covering the point cloud with patches, so
+repeated unseeded fits of the same tree differ (cylinder counts and volume can
+change by 10% or more). With a `seed`, both random number generators PyTLidar
+uses (NumPy's and numba's) are seeded before the fit, so repeating the call with
+the same file, parameters, `seed` and PyTLidar version returns the same QSM.
+Results are not expected to match across PyTLidar versions or seeds, so the
+version and seed are returned in `qsm_pars`.
 }
 \examples{
 \dontrun{
