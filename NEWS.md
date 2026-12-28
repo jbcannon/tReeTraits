@@ -1,4 +1,4 @@
-# tReeTraits (development version)
+# tReeTraits 0.1.4
 
 * `run_treeqsm()` gains a `seed` argument (default `1`; `NULL` for an unseeded fit). It seeds
   both NumPy and numba before fitting, so the same tree, settings, seed and PyTLidar version
