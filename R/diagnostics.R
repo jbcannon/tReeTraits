@@ -259,7 +259,13 @@ full_diagnostic_plot = function(las, qsm, height, cbh, crown_width, dbh, res=0.1
   r = plot_tree(las, plot=FALSE)
   s = basics_diagnostic_plot(las, height, cbh, crown_width, dbh, res)
   t = hull_diagnostic_plot(las, res=res)
-  u = ggplotify::as.ggplot(~plot_qsm2d(qsm, rotation=FALSE, scale=50))
+  # drawn in ggplot: a wrapped base plot loses asp=1 and stretches to fit the panel
+  u = ggplot2::ggplot(qsm) +
+    ggplot2::geom_segment(ggplot2::aes(x=.data$startX, y=.data$startZ, xend=.data$endX, yend=.data$endZ),
+                          colour=grDevices::palette()[qsm$branching_order %% 8 + 1],
+                          linewidth=qsm$radius_cyl*50/ggplot2::.pt, lineend='round') +
+    ggplot2::coord_fixed() + ggplot2::theme_classic() + ggplot2::labs(x=NULL, y=NULL) +
+    ggplot2::scale_x_continuous(breaks=function(x) c(ceiling(x[1]), 0, floor(x[2])))
   v = taper_diagnostic_plot(qsm, dbh)
   w = branch_distribution_plot(qsm)
   x = ggpubr::ggarrange(r, s, t, widths = c(0.5, 0.2, 0.3), ncol=3, labels=c(NA, 'D', 'E'))

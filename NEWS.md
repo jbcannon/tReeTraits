@@ -1,5 +1,6 @@
 # tReeTraits 0.1.4
 
+* `full_diagnostic_plot()` no longer stretches the QSM panel; it now keeps true proportions.
 * Fixed `get_stem_tilt()` and `get_stem_sweep()`, which used `startZ` as the X coordinate of the bottom
   of the stem (#6). Tilt and sweep values differ from earlier versions, so recompute them.
 * `run_treeqsm()` gains a `seed` argument (default `1`; `NULL` for an unseeded fit). It seeds
