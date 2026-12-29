@@ -448,7 +448,7 @@ get_stem_sweep = function(qsm, terminus_diam_cm = 4, plot=TRUE) {
 
   # Setup endpoints for tilt and sweep reference line
   endpoint_segments = c(which.min(bole$startZ), which.max(bole$endZ))
-  bottom = as.numeric(bole[endpoint_segments[1], c('startZ','startY', 'startZ')])
+  bottom = as.numeric(bole[endpoint_segments[1], c('startX','startY', 'startZ')])
   top = as.numeric(bole[endpoint_segments[2], c('endX','endY', 'endZ')])
   endpoints = matrix(c(bottom, top), nrow=2, byrow=TRUE)
   colnames(endpoints) = c('X','Y','Z')
@@ -499,7 +499,7 @@ get_stem_tilt = function(qsm, terminus_diam_cm = 4) {
   bole = dplyr::filter(qsm, .data$branching_order==0 & .data$radius_cyl > terminus_diam_cm/200)
   # Setup endpoints for tilt and sweep reference line
   endpoint_segments = c(which.min(bole$startZ), which.max(bole$endZ))
-  bottom = as.numeric(bole[endpoint_segments[1], c('startZ','startY', 'startZ')])
+  bottom = as.numeric(bole[endpoint_segments[1], c('startX','startY', 'startZ')])
   top = as.numeric(bole[endpoint_segments[2], c('endX','endY', 'endZ')])
   endpoints = matrix(c(bottom, top), nrow=2, byrow=TRUE)
   colnames(endpoints) = c('X','Y','Z')
